@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda Priorităților Comune — Primăria Amalgamată</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:Arial,Helvetica,sans-serif;background:#f2f1ed;color:#1a1a1a;line-height:1.6}
+.app{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:28px;padding-bottom:20px;border-bottom:3px solid #534AB7}
+.header-tag{font-size:11px;font-weight:700;letter-spacing:.12em;color:#534AB7;text-transform:uppercase;margin-bottom:6px}
+.header h1{font-size:24px;font-weight:700;color:#1a1a1a}
+.header p{font-size:13px;color:#666;margin-top:4px}
+
+/* STEP BAR */
+.step-bar{display:flex;align-items:center;margin-bottom:28px;gap:0}
+.si{display:flex;align-items:center;flex:1}
+.sc{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;border:2px solid #ccc;background:#fff;color:#999;transition:all .2s}
+.sc.active{border-color:#534AB7;background:#534AB7;color:#fff}
+.sc.done{border-color:#1D9E75;background:#1D9E75;color:#fff}
+.sl{font-size:10px;color:#aaa;margin-left:5px;flex:1;line-height:1.3;display:none}
+@media(min-width:600px){.sl{display:block}}
+.sl.active{color:#534AB7;font-weight:700}
+.sl.done{color:#1D9E75}
+.sline{height:2px;width:12px;background:#ddd;flex-shrink:0}
+.sline.done{background:#1D9E75}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #e0dfd8;border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.card-title{font-size:12px;font-weight:700;color:#534AB7;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title .badge{background:#534AB7;color:#fff;font-size:10px;padding:2px 8px;border-radius:20px;letter-spacing:0}
+.card-title .badge.green{background:#1D9E75}
+.card-title .badge.blue{background:#185FA5}
+.card-title .badge.amber{background:#BA7517}
+
+/* SECTION HEAD */
+.sh{margin-bottom:18px}
+.sh-step{font-size:11px;font-weight:700;color:#534AB7;text-transform:uppercase;letter-spacing:.1em}
+.sh h2{font-size:20px;font-weight:700;margin-top:4px}
+.sh p{font-size:13px;color:#666;margin-top:4px;line-height:1.5}
+
+/* FORM */
+label.lbl{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:5px}
+input[type=text],input[type=number],textarea,select{width:100%;padding:8px 11px;font-size:13px;font-family:Arial,sans-serif;border:1px solid #ccc;border-radius:6px;background:#fff;color:#1a1a1a;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#534AB7;box-shadow:0 0 0 2px rgba(83,74,183,.12)}
+textarea{resize:vertical;min-height:60px}
+.hint{font-size:11px;color:#999;margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.row4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+
+/* CHECK GRID */
+.chk-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.chk-item{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border:1px solid #ddd;border-radius:7px;cursor:pointer;font-size:13px;color:#333;background:#fff;transition:all .15s;user-select:none}
+.chk-item:hover{border-color:#534AB7;background:#f3f2fc}
+.chk-item.sel{border-color:#534AB7;background:#eeedfe;color:#3C3489}
+.chk-box{width:16px;height:16px;border:2px solid #bbb;border-radius:4px;flex-shrink:0;margin-top:1px;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.chk-item.sel .chk-box{background:#534AB7;border-color:#534AB7}
+.chk-item.sel .chk-box::after{content:'';display:block;width:4px;height:8px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-1px)}
+
+/* PRIORITY VOTE */
+.prio-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prio-item{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border:1px solid #ddd;border-radius:7px;cursor:pointer;font-size:13px;color:#333;background:#fff;transition:all .15s;user-select:none}
+.prio-item:hover{border-color:#534AB7;background:#f3f2fc}
+.prio-item.r1{border-color:#534AB7;background:#eeedfe;color:#3C3489}
+.prio-item.r2{border-color:#0F6E56;background:#e1f5ee;color:#085041}
+.prio-item.r3{border-color:#185FA5;background:#e6f1fb;color:#0C447C}
+.rtag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap;margin-left:6px}
+.r1 .rtag{background:#534AB7;color:#fff}
+.r2 .rtag{background:#1D9E75;color:#fff}
+.r3 .rtag{background:#185FA5;color:#fff}
+
+/* SERVICE MAP */
+.svc-table{width:100%;border-collapse:collapse;font-size:12px}
+.svc-table th{background:#534AB7;color:#fff;padding:7px 10px;text-align:left;font-size:11px;letter-spacing:.04em}
+.svc-table th:first-child{border-radius:6px 0 0 0;width:35%}
+.svc-table th:last-child{border-radius:0 6px 0 0}
+.svc-table td{padding:6px 10px;border-bottom:1px solid #eee;vertical-align:middle}
+.svc-table tr:hover td{background:#fafaf7}
+.svc-section td{background:#f5f4f0!important;font-weight:700;font-size:11px;color:#534AB7;text-transform:uppercase;letter-spacing:.06em;padding:5px 10px}
+.svc-radio{display:flex;gap:4px}
+.svc-btn{padding:4px 10px;border:1px solid #ddd;border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;background:#fff;transition:all .12s;white-space:nowrap}
+.svc-btn:hover{border-color:#534AB7}
+.svc-btn.v-da{background:#e1f5ee;border-color:#1D9E75;color:#085041}
+.svc-btn.v-partial{background:#FAEEDA;border-color:#BA7517;color:#633806}
+.svc-btn.v-nu{background:#FCEBEB;border-color:#E24B4A;color:#501313}
+.svc-score{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;background:#f5f4f0;border-radius:8px}
+.score-bar{flex:1;height:10px;background:#e0dfd8;border-radius:5px;overflow:hidden}
+.score-fill{height:100%;background:#1D9E75;border-radius:5px;transition:width .4s}
+.score-label{font-size:12px;font-weight:700;color:#1D9E75;min-width:40px;text-align:right}
+
+/* BUDGET SECTION */
+.budget-card{background:#fff;border:1px solid #e0dfd8;border-radius:10px;margin-bottom:12px;overflow:hidden}
+.budget-head{padding:12px 16px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.budget-head.p1{background:#eeedfe;color:#3C3489;border-bottom:1px solid #c8c5ea}
+.budget-head.p2{background:#e1f5ee;color:#085041;border-bottom:1px solid #9FE1CB}
+.budget-head.p3{background:#e6f1fb;color:#0C447C;border-bottom:1px solid #B5D4F4}
+.budget-body{padding:14px 16px}
+.budget-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:10px}
+.budget-field label{display:block;font-size:11px;font-weight:700;color:#666;margin-bottom:4px}
+.cost-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.cost-pill{padding:5px 10px;border:1px solid #ddd;border-radius:6px;font-size:11px;cursor:pointer;background:#fff;transition:all .12s;font-weight:700}
+.cost-pill:hover{border-color:#534AB7;background:#eeedfe}
+.cost-pill.sel-c{border-color:#534AB7;background:#534AB7;color:#fff}
+.fund-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.fund-pill{padding:5px 9px;border:1px solid #ddd;border-radius:6px;font-size:11px;cursor:pointer;background:#fff;transition:all .12s}
+.fund-pill:hover{border-color:#185FA5;background:#e6f1fb}
+.fund-pill.sel-f{border-color:#185FA5;background:#e6f1fb;color:#0C447C;font-weight:700}
+.urgency-pills{display:flex;gap:5px;margin-top:4px}
+.urg-pill{flex:1;padding:6px 4px;border:1px solid #ddd;border-radius:6px;font-size:11px;cursor:pointer;background:#fff;text-align:center;transition:all .12s}
+.urg-pill:hover{border-color:#BA7517}
+.urg-pill.sel-u{border-color:#BA7517;background:#FAEEDA;color:#633806;font-weight:700}
+
+/* TAGS */
+.tag-row{display:flex;gap:8px;margin-top:6px}
+.tag-row input{flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 12px;background:#f0eff8;border:1px solid #c8c5ea;border-radius:20px;font-size:12px;color:#3C3489}
+.tag .x{cursor:pointer;font-size:15px;color:#888;line-height:1;padding:0 2px}
+.tag .x:hover{color:#c0392b}
+
+/* BUTTONS */
+.btn{padding:9px 20px;border-radius:7px;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid #bbb;background:#fff;color:#333;font-family:Arial,sans-serif;transition:all .15s}
+.btn:hover{background:#f5f4f0}
+.btn-primary{background:#534AB7;border-color:#534AB7;color:#fff}
+.btn-primary:hover{background:#3C3489;border-color:#3C3489}
+.btn-green{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.btn-green:hover{background:#0F6E56;border-color:#0F6E56}
+.btn-blue{background:#185FA5;border-color:#185FA5;color:#fff}
+.btn-blue:hover{background:#0C447C;border-color:#0C447C}
+.btn-sm{padding:7px 13px;font-size:12px}
+
+/* NAV */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:14px;border-top:1px solid #e5e4dd;gap:12px;flex-wrap:wrap}
+.nav-r{display:flex;gap:10px}
+
+/* INFO BOX */
+.info-box{border-radius:8px;padding:10px 14px;font-size:13px;margin-top:10px;line-height:1.5}
+.info-blue{background:#e6f1fb;color:#0C447C;border-left:3px solid #185FA5}
+.info-green{background:#e1f5ee;color:#085041;border-left:3px solid #1D9E75}
+.info-amber{background:#FAEEDA;color:#633806;border-left:3px solid #BA7517}
+
+/* SAVE BAR */
+.save-bar{background:#e1f5ee;border:1px solid #9FE1CB;border-radius:7px;padding:7px 14px;font-size:12px;color:#085041;margin-bottom:14px;display:none}
+
+/* SUMMARY */
+.sum-block{background:#f8f7f3;border:1px solid #e5e4dd;border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.sum-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#999;margin-bottom:6px}
+.sum-val{font-size:13px;color:#1a1a1a;line-height:1.6}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;margin:2px}
+.pill-1{background:#eeedfe;color:#3C3489;border:1px solid #c8c5ea}
+.pill-2{background:#e1f5ee;color:#085041;border:1px solid #9FE1CB}
+.pill-3{background:#e6f1fb;color:#0C447C;border:1px solid #B5D4F4}
+.pill-n{background:#f5f4f0;color:#555;border:1px solid #ddd}
+.pill-da{background:#e1f5ee;color:#085041;border:1px solid #9FE1CB;font-size:10px;padding:2px 7px}
+.pill-partial{background:#FAEEDA;color:#633806;border:1px solid #FAC775;font-size:10px;padding:2px 7px}
+.pill-nu{background:#FCEBEB;color:#501313;border:1px solid #F7C1C1;font-size:10px;padding:2px 7px}
+.divider{border:none;border-top:1px solid #e5e4dd;margin:14px 0}
+.panel{display:none}
+.panel.active{display:block}
+
+/* PRINT */
+@media print{
+  body{background:#fff;font-size:10pt}
+  .app{max-width:100%;padding:0}
+  .no-print,.step-bar,.nav,.header,.save-bar{display:none!important}
+  .panel{display:none!important}
+  .print-doc{display:block!important;font-family:Arial,sans-serif}
+  .print-doc h1{font-size:15pt;border-bottom:2pt solid #534AB7;padding-bottom:5pt;margin-bottom:10pt;color:#534AB7}
+  .print-doc h2{font-size:11pt;color:#534AB7;margin:10pt 0 4pt}
+  .print-doc p,.print-doc li{font-size:9.5pt;line-height:1.5;margin-bottom:3pt}
+  .print-doc table{width:100%;border-collapse:collapse;margin:5pt 0;font-size:9pt}
+  .print-doc td,.print-doc th{border:.5pt solid #ccc;padding:4pt 6pt}
+  .print-doc th{background:#eeedfe;color:#3C3489;font-weight:700}
+  .print-doc .meta{border-top:1pt solid #ccc;padding-top:8pt;margin-top:12pt}
+  .print-doc .sign-row{display:flex;gap:15pt;margin-top:6pt}
+  .print-doc .sign-box{flex:1;border-bottom:1pt solid #333;padding-top:20pt;font-size:8pt;color:#666}
+}
+.print-doc{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header no-print">
+  <div class="header-tag">Republica Moldova · Reforma APL · Instrument de lucru</div>
+  <h1>Agenda Priorităților Comune</h1>
+  <p>Primăria Amalgamată · Completați împreună, pas cu pas · Funcționează offline</p>
+</div>
+
+<div class="save-bar" id="saveBar">Progresul a fost salvat automat.</div>
+
+<div class="step-bar no-print" id="stepBar"></div>
+
+<!-- ============ PAS 1: PROFILUL COMUNITĂȚII ============ -->
+<div class="panel active" id="p0">
+  <div class="sh">
+    <div class="sh-step">Pasul 1 din 6</div>
+    <h2>Profilul comunității</h2>
+    <p>Date de bază ale localităților care se amalgamează. Echipa regională poate pre-completa această secțiune din registre înainte de ședință.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Localitățile participante</div>
+    <div class="tag-row">
+      <input type="text" id="locIn" placeholder="Denumirea localității — apăsați Enter sau Adaugă" />
+      <button class="btn btn-primary btn-sm" onclick="addLoc()">+ Adaugă</button>
+    </div>
+    <div class="tags" id="locTags"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Date demografice</div>
+    <div class="row3">
+      <div><label class="lbl">Populație totală</label><input type="number" id="pop" placeholder="ex: 4200" oninput="autoSave()"></div>
+      <div><label class="lbl">Nr. gospodării</label><input type="number" id="gosp" placeholder="ex: 1100" oninput="autoSave()"></div>
+      <div><label class="lbl">Suprafață (km²)</label><input type="number" id="supr" placeholder="ex: 38" oninput="autoSave()"></div>
+    </div>
+    <div class="row4" style="margin-top:12px">
+      <div><label class="lbl">Copii 0–18 ani (%)</label><input type="number" id="pCopii" placeholder="ex: 18" oninput="autoSave()"></div>
+      <div><label class="lbl">Adulți 19–64 ani (%)</label><input type="number" id="pAdulti" placeholder="ex: 55" oninput="autoSave()"></div>
+      <div><label class="lbl">Vârstnici 65+ ani (%)</label><input type="number" id="pVarstnici" placeholder="ex: 27" oninput="autoSave()"></div>
+      <div><label class="lbl">Nivel migrație</label>
+        <select id="migratie" onchange="autoSave()">
+          <option value="">— selectați —</option>
+          <option value="redus">Redus (&lt;10%)</option>
+          <option value="mediu">Mediu (10–30%)</option>
+          <option value="ridicat">Ridicat (&gt;30%)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Date geografice și conectivitate</div>
+    <div class="row3">
+      <div><label class="lbl">Distanța max. între sate (km)</label><input type="number" id="dist" placeholder="ex: 12" oninput="autoSave()"></div>
+      <div><label class="lbl">Distanța până la CUPS (km)</label><input type="number" id="distCups" placeholder="ex: 8" oninput="autoSave()"></div>
+      <div><label class="lbl">Distanța până la centrul raional (km)</label><input type="number" id="distRaion" placeholder="ex: 22" oninput="autoSave()"></div>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <div><label class="lbl">Transport public spre centrul raional</label>
+        <select id="transport" onchange="autoSave()">
+          <option value="">— selectați —</option>
+          <option value="zilnic">Zilnic</option>
+          <option value="partial">De 2–3 ori pe săptămână</option>
+          <option value="rar">O dată pe săptămână sau mai rar</option>
+          <option value="nu">Nu există transport public</option>
+        </select>
+      </div>
+      <div><label class="lbl">Raionul</label><input type="text" id="raion" placeholder="ex: Raionul Hâncești" oninput="autoSave()"></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <span style="font-size:12px;color:#aaa">Pasul 1 din 6</span>
+    <button class="btn btn-primary" onclick="goTo(1)">Continuă → Harta serviciilor</button>
+  </div>
+</div>
+
+<!-- ============ PAS 2: HARTA SERVICIILOR ============ -->
+<div class="panel" id="p1">
+  <div class="sh">
+    <div class="sh-step">Pasul 2 din 6</div>
+    <h2>Harta serviciilor</h2>
+    <p>Pentru fiecare serviciu, marcați situația actuală în noua comunitate amalgamată: <strong>Există</strong> (funcțional în cel puțin o localitate), <strong>Parțial</strong> (există dar cu lipsuri sau acoperire limitată), <strong>Lipsește</strong> (absent complet). Această hartă va informa automat prioritățile din Pasul 3.</p>
+  </div>
+
+  <div class="card" style="padding:14px 16px">
+    <div class="card-title">Evaluare per domeniu <span class="badge green" id="svcScore">0% acoperire</span></div>
+    <table class="svc-table" id="svcTable"></table>
+    <div class="svc-score">
+      <span style="font-size:12px;color:#666;white-space:nowrap">Acoperire servicii:</span>
+      <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+      <span class="score-label" id="scoreLabel">0%</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Observații despre servicii</div>
+    <label class="lbl">Ce serviciu lipsește cel mai mult și afectează cel mai tare viața oamenilor? (opțional)</label>
+    <textarea id="svcObs" placeholder="ex: Nu avem medic de familie în nicio localitate, oamenii merg 22 km la raion..." oninput="autoSave()"></textarea>
+  </div>
+
+  <div class="nav">
+    <button class="btn" onclick="goTo(0)">← Înapoi</button>
+    <button class="btn btn-primary" onclick="goTo(2)">Continuă → Priorități comune</button>
+  </div>
+</div>
+
+<!-- ============ PAS 3: PRIORITĂȚI COMUNE ============ -->
+<div class="panel" id="p2">
+  <div class="sh">
+    <div class="sh-step">Pasul 3 din 6</div>
+    <h2>Top 3 priorități comune</h2>
+    <p>Pe baza hărții serviciilor și a votului participativ, selectați exact 3 priorități pentru noua primărie. Fiecare participant votează cu 3 bilețele. Facilitatorul numără și bifează rezultatul.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Sugestii din harta serviciilor <span class="badge amber" id="svcSuggestBadge"></span></div>
+    <div id="svcSuggestions" style="font-size:13px;color:#555;line-height:1.8"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Votul grupului — selectați exact 3 <span class="badge" id="prioBadge">0/3</span></div>
+    <div class="prio-grid" id="prioGrid"></div>
+    <div class="info-box info-amber" id="prioWarn" style="display:none;margin-top:10px">Puteți selecta maxim 3 priorități. Deselectați una înainte de a adăuga alta.</div>
+  </div>
+  <div class="nav">
+    <button class="btn" onclick="goTo(1)">← Înapoi</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Continuă → Nevoi specifice</button>
+  </div>
+</div>
+
+<!-- ============ PAS 4: NEVOI SPECIFICE ============ -->
+<div class="panel" id="p3">
+  <div class="sh">
+    <div class="sh-step">Pasul 4 din 6</div>
+    <h2>Nevoi specifice per localitate</h2>
+    <p>Pe lângă prioritățile comune, fiecare localitate poate avea nevoi proprii. Notați maximum 2 priorități specifice per localitate. Aceasta asigură că nicio comunitate nu este ignorată în procesul de unificare.</p>
+  </div>
+  <div id="specificSec"></div>
+  <div class="card">
+    <div class="card-title">Transport și mobilitate — nevoi identificate</div>
+    <div class="chk-grid" id="transpGrid"></div>
+  </div>
+  <div class="nav">
+    <button class="btn" onclick="goTo(2)">← Înapoi</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Continuă → Estimare bugetară</button>
+  </div>
+</div>
+
+<!-- ============ PAS 5: ESTIMARE BUGETARĂ ============ -->
+<div class="panel" id="p4">
+  <div class="sh">
+    <div class="sh-step">Pasul 5 din 6</div>
+    <h2>Estimare bugetară orientativă</h2>
+    <p>Pentru fiecare dintre cele 3 priorități agreate, estimați ordinul de mărime al investiției necesare, sursele de finanțare posibile și orizontul de timp. Aceasta nu este o planificare bugetară formală — este o estimare orientativă care va ajuta la elaborarea strategiei de investiții a noii primării.</p>
+  </div>
+  <div class="info-box info-blue" style="margin-bottom:14px">Valorile sunt orientative în lei moldovenești (MDL). Echipa raională sau MIDR poate oferi estimări mai precise după amalgamare.</div>
+  <div id="budgetSec"></div>
+  <div class="card">
+    <div class="card-title">Capacitate de cofinanțare locală</div>
+    <div class="row3">
+      <div>
+        <label class="lbl">Buget anual actual cumulat (MDL)</label>
+        <input type="number" id="bugetLocal" placeholder="ex: 2500000" oninput="autoSave()">
+        <div class="hint">Suma bugetelor tuturor primăriilor participante</div>
+      </div>
+      <div>
+        <label class="lbl">% alocat investițiilor în prezent</label>
+        <input type="number" id="pctInvestitii" placeholder="ex: 15" oninput="autoSave()">
+        <div class="hint">Din bugetul total anual</div>
+      </div>
+      <div>
+        <label class="lbl">Fonduri externe accesate în ultimii 3 ani (MDL)</label>
+        <input type="number" id="fonduriExtAccesate" placeholder="ex: 500000" oninput="autoSave()">
+        <div class="hint">Granturi, FNDRL, donatori etc.</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn" onclick="goTo(3)">← Înapoi</button>
+    <button class="btn btn-primary" onclick="goTo(5)">Continuă → Agenda finală</button>
+  </div>
+</div>
+
+<!-- ============ PAS 6: AGENDA FINALĂ ============ -->
+<div class="panel" id="p5">
+  <div class="sh">
+    <div class="sh-step">Pasul 6 din 6</div>
+    <h2>Agenda Priorităților Comune — document final</h2>
+    <p>Documentul generat din răspunsurile grupului de lucru. Adăugați data, raionul și semnăturile, apoi tipăriți sau salvați ca PDF.</p>
+  </div>
+  <div class="card">
+    <div class="row2">
+      <div><label class="lbl">Data ședinței</label><input type="text" id="dataSedin" placeholder="ex: 20 mai 2026" oninput="autoSave()"></div>
+      <div><label class="lbl">Facilitator regional</label><input type="text" id="facilitator" placeholder="Numele facilitatorului" oninput="autoSave()"></div>
+    </div>
+    <div class="divider"></div>
+    <label class="lbl">Membri ai grupului de lucru</label>
+    <div class="tag-row">
+      <input type="text" id="semnIn" placeholder="Numele și funcția (ex: Ion Moraru, primar s. Florești)" />
+      <button class="btn btn-primary btn-sm" onclick="addSemn()">+ Adaugă</button>
+    </div>
+    <div class="tags" id="semnTags"></div>
+  </div>
+  <div id="summaryOut"></div>
+  <div class="nav">
+    <button class="btn" onclick="goTo(4)">← Înapoi</button>
+    <div class="nav-r">
+      <button class="btn btn-blue" onclick="doPrint()">Tipărește / PDF</button>
+      <button class="btn btn-green" id="wordBtn" onclick="downloadWord()">&#11015; Descarcă .docx</button>
+      <button class="btn" onclick="saveJSON()" title="Salvează progresul ca fișier JSON">&#128190; Salvează progres</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT DOC -->
+<div class="print-doc" id="printDoc"></div>
+</div>
+
+<script>
+// ===== DATA DEFINITIONS =====
+var SERVICES = [
+  { section: 'Apă și sanitație' },
+  { id:'apa', label:'Rețea de apă potabilă' },
+  { id:'canalizare', label:'Canalizare publică' },
+  { id:'sanitatie', label:'Toalete / instalații sanitare publice' },
+  { section: 'Drumuri și mobilitate' },
+  { id:'drumuri_asfalt', label:'Drumuri asfaltate (cel puțin parțial)' },
+  { id:'drumuri_pietruite', label:'Drumuri pietruite / întreținute' },
+  { id:'transport_public', label:'Transport public regulat' },
+  { id:'iluminat', label:'Iluminat stradal' },
+  { section: 'Educație și copii' },
+  { id:'gradinita', label:'Grădiniță funcțională' },
+  { id:'scoala', label:'Școală funcțională (clasele 1–9)' },
+  { id:'sport_copii', label:'Teren de sport / loc de joacă' },
+  { section: 'Sănătate și servicii sociale' },
+  { id:'medic', label:'Cabinet medical / Oficiu medic de familie' },
+  { id:'farmacie', label:'Farmacie' },
+  { id:'asistent_social', label:'Asistent social angajat' },
+  { id:'centru_social', label:'Centru social / de zi pentru vârstnici' },
+  { section: 'Servicii administrative' },
+  { id:'cups', label:'CUPS / Ghișeu unic de servicii' },
+  { id:'internet_prim', label:'Internet funcțional în primărie' },
+  { id:'servicii_online', label:'Servicii administrative disponibile online' },
+  { section: 'Mediu și gospodărie comunală' },
+  { id:'deseuri', label:'Serviciu de colectare deșeuri solide' },
+  { id:'colectare_selectiva', label:'Colectare selectivă / reciclare' },
+  { id:'spatii_verzi', label:'Spații verzi / parcuri amenajate' },
+  { section: 'Economie locală' },
+  { id:'piata', label:'Piață / spațiu comercial' },
+  { id:'incubator', label:'Spațiu pentru afaceri / incubator' },
+  { id:'turism', label:'Infrastructură turistică' }
+];
+
+var PRIORITIES = [
+  'Reabilitarea drumurilor și infrastructurii rutiere',
+  'Extinderea rețelei de apă potabilă',
+  'Canalizare și sanitație publică',
+  'Servicii sociale și de îngrijire a vârstnicilor',
+  'Servicii medicale de bază (cabinet, farmacie)',
+  'Transport public și mobilitate',
+  'Locuri de muncă și economie locală',
+  'Servicii administrative digitale (CUPS / online)',
+  'Educație și grădinițe',
+  'Gestionarea deșeurilor solide',
+  'Spații publice, parcuri, sport',
+  'Iluminat stradal',
+  'Atragerea investițiilor și fondurilor UE',
+  'Locuințe sociale sau pentru tineri',
+  'Digitalizare administrație locală'
+];
+
+var TRANSP = [
+  'Introducerea sau extinderea unei rute de microbuz',
+  'Program mai frecvent al transportului existent',
+  'Transport la instituțiile medicale raionale',
+  'Transport pentru elevi la/de la școală',
+  'Legătură directă cu centrul raional',
+  'Parcare sau punct de îmbarcare amenajat'
+];
+
+var COST_OPTIONS = ['< 100 000 MDL','100 000 – 500 000 MDL','500 000 – 2 000 000 MDL','2 – 10 mil. MDL','> 10 mil. MDL'];
+var FUND_OPTIONS = ['Buget local','FNDRL','Fonduri UE (FEDR/PNRR)','Fond Amalgamare Voluntară','Parteneriat public-privat','Donatori bilaterali','Împrumut IFI (BEI/BERD)'];
+var URG_OPTIONS = ['1 an','1–3 ani','3–5 ani'];
+
+// PRIORITY → SERVICE map for suggestions
+var PRIO_SVC_MAP = {
+  0: ['drumuri_asfalt','drumuri_pietruite'],
+  1: ['apa'],
+  2: ['canalizare','sanitatie'],
+  3: ['asistent_social','centru_social'],
+  4: ['medic','farmacie'],
+  5: ['transport_public'],
+  6: ['piata','incubator'],
+  7: ['cups','servicii_online'],
+  8: ['gradinita','scoala'],
+  9: ['deseuri','colectare_selectiva'],
+  10: ['sport_copii','spatii_verzi'],
+  11: ['iluminat'],
+  12: [],
+  13: [],
+  14: ['internet_prim','servicii_online']
+};
+
+// ===== STATE =====
+var S = {
+  locs:[], pop:'', gosp:'', supr:'', pCopii:'', pAdulti:'', pVarstnici:'',
+  migratie:'', dist:'', distCups:'', distRaion:'', transport:'', raion:'',
+  svcMap:{}, svcObs:'',
+  prioSel:[], specific:{}, transpSel:[],
+  budget:{ 0:{cost:'',funds:[],urg:''}, 1:{cost:'',funds:[],urg:''}, 2:{cost:'',funds:[],urg:''} },
+  bugetLocal:'', pctInvestitii:'', fonduriExtAccesate:'',
+  dataSedin:'', facilitator:'', semnatari:[]
+};
+
+// ===== STEP BAR =====
+var STEP_LABELS = ['Profilul\ncomunității','Harta\nserviciilor','Priorități\ncomune','Nevoi\nspecifice','Estimare\nbugetară','Agenda\nfinală'];
+function buildStepBar() {
+  var bar = document.getElementById('stepBar');
+  bar.innerHTML = '';
+  for (var i = 0; i < 6; i++) {
+    var si = document.createElement('div'); si.className = 'si';
+    var sc = document.createElement('div'); sc.id = 'sc'+i; sc.className = 'sc'; sc.textContent = i+1;
+    var sl = document.createElement('span'); sl.id = 'sl'+i; sl.className = 'sl'; sl.textContent = STEP_LABELS[i];
+    si.appendChild(sc); si.appendChild(sl);
+    bar.appendChild(si);
+    if (i < 5) { var ln = document.createElement('div'); ln.id = 'ln'+i; ln.className = 'sline'; bar.appendChild(ln); }
+  }
+}
+function updateStepBar(n) {
+  for (var i = 0; i < 6; i++) {
+    var sc = document.getElementById('sc'+i), sl = document.getElementById('sl'+i);
+    sc.className = 'sc'+(i<n?' done':i===n?' active':'');
+    sl.className = 'sl'+(i<n?' done':i===n?' active':'');
+    if (i < 5) document.getElementById('ln'+i).className = 'sline'+(i<n?' done':'');
+  }
+}
+
+// ===== SERVICE TABLE =====
+function buildSvcTable() {
+  var t = document.getElementById('svcTable');
+  t.innerHTML = '<tr><th>Serviciu</th><th>Există</th><th>Parțial</th><th>Lipsește</th></tr>';
+  SERVICES.forEach(function(svc) {
+    if (svc.section) {
+      var tr = document.createElement('tr'); tr.className = 'svc-section';
+      var td = document.createElement('td'); td.colSpan = 4; td.textContent = svc.section;
+      tr.appendChild(td); t.appendChild(tr);
+    } else {
+      var val = S.svcMap[svc.id] || '';
+      var tr = document.createElement('tr');
+      var td0 = document.createElement('td'); td0.textContent = svc.label; td0.style.fontSize='12px';
+      ['da','partial','nu'].forEach(function(v) {
+        var td = document.createElement('td');
+        td.innerHTML = '<div class="svc-radio"><button class="svc-btn v-'+v+(val===v?' sel':'')+(v==='da'?' v-da':v==='partial'?' v-partial':' v-nu')+'" onclick="setSvc(\''+svc.id+'\',\''+v+'\')">'+{da:'✓ Da',partial:'~ Parțial',nu:'✗ Lipsește'}[v]+'</button></div>';
+        tr.appendChild(td);
+      });
+      tr.insertBefore(td0, tr.firstChild);
+      t.appendChild(tr);
+    }
+  });
+  updateScore();
+}
+function setSvc(id, val) {
+  if (S.svcMap[id] === val) { S.svcMap[id] = ''; } else { S.svcMap[id] = val; }
+  buildSvcTable();
+  updateSuggestions();
+  autoSave();
+}
+function updateScore() {
+  var items = SERVICES.filter(function(s){return s.id}), total = items.length;
+  var score = 0;
+  items.forEach(function(s){ if(S.svcMap[s.id]==='da') score+=1; else if(S.svcMap[s.id]==='partial') score+=0.5; });
+  var pct = Math.round(score/total*100);
+  document.getElementById('scoreFill').style.width = pct+'%';
+  document.getElementById('scoreLabel').textContent = pct+'%';
+  document.getElementById('svcScore').textContent = pct+'% acoperire';
+  document.getElementById('svcScore').style.background = pct>=70?'#1D9E75':pct>=40?'#BA7517':'#E24B4A';
+}
+function updateSuggestions() {
+  var missing = [];
+  for (var pi = 0; pi < PRIORITIES.length; pi++) {
+    var svcs = PRIO_SVC_MAP[pi] || [];
+    if (!svcs.length) continue;
+    var hasGap = svcs.some(function(s){ return S.svcMap[s]==='nu' || S.svcMap[s]===''; });
+    if (hasGap) missing.push(pi);
+  }
+  var el = document.getElementById('svcSuggestions');
+  var badge = document.getElementById('svcSuggestBadge');
+  if (!missing.length) {
+    el.textContent = 'Nu au fost identificate lipsuri majore din harta serviciilor.';
+    badge.textContent = '0 sugestii';
+  } else {
+    var top = missing.slice(0,5);
+    el.innerHTML = top.map(function(pi){
+      return '<span style="display:inline-block;margin:2px 4px 2px 0;padding:3px 10px;background:#FAEEDA;border:1px solid #FAC775;border-radius:20px;font-size:12px;color:#633806">'+PRIORITIES[pi]+'</span>';
+    }).join('');
+    badge.textContent = missing.length+' sugestii';
+  }
+}
+
+// ===== PRIORITIES =====
+function renderPrio() {
+  var g = document.getElementById('prioGrid');
+  g.innerHTML = '';
+  PRIORITIES.forEach(function(p, i) {
+    var rank = S.prioSel.indexOf(i);
+    var d = document.createElement('div');
+    d.className = 'prio-item'+(rank===0?' r1':rank===1?' r2':rank===2?' r3':'');
+    var badge = rank>=0 ? '<span class="rtag">#'+(rank+1)+'</span>' : '';
+    d.innerHTML = '<span>'+p+'</span>'+badge;
+    d.onclick = function() {
+      var idx = S.prioSel.indexOf(i);
+      if (idx>-1) { S.prioSel.splice(idx,1); document.getElementById('prioWarn').style.display='none'; }
+      else if (S.prioSel.length<3) { S.prioSel.push(i); }
+      else { document.getElementById('prioWarn').style.display='block'; }
+      document.getElementById('prioBadge').textContent = S.prioSel.length+'/3';
+      renderPrio();
+      autoSave();
+    };
+    g.appendChild(d);
+  });
+  document.getElementById('prioBadge').textContent = S.prioSel.length+'/3';
+}
+
+// ===== LOCATIONS =====
+function addLoc() {
+  var v = document.getElementById('locIn').value.trim();
+  if (v && S.locs.indexOf(v)<0) { S.locs.push(v); renderLocs(); autoSave(); }
+  document.getElementById('locIn').value = '';
+}
+function renderLocs() {
+  var c = document.getElementById('locTags'); c.innerHTML = '';
+  S.locs.forEach(function(l) {
+    var t = document.createElement('span'); t.className='tag';
+    t.innerHTML = l+'<span class="x" onclick="rmLoc(\''+l+'\')">×</span>';
+    c.appendChild(t);
+  });
+  renderSpecific();
+}
+function rmLoc(l) { S.locs = S.locs.filter(function(x){return x!==l}); delete S.specific[l]; renderLocs(); autoSave(); }
+
+// ===== SPECIFIC =====
+function renderSpecific() {
+  var c = document.getElementById('specificSec'); if (!c) return;
+  c.innerHTML = '';
+  if (!S.locs.length) { c.innerHTML='<div class="info-box info-amber">Nu ați adăugat localități în Pasul 1.</div>'; return; }
+  S.locs.forEach(function(loc) {
+    if (!S.specific[loc]) S.specific[loc] = '';
+    var card = document.createElement('div'); card.className='card';
+    card.innerHTML = '<div class="card-title">Localitate: '+loc+'</div>'+
+      '<label class="lbl">Priorități specifice (max. 2, separate prin punct și virgulă)</label>'+
+      '<textarea placeholder="ex: Reabilitarea drumului spre cimitir; Fântână comunitară în ulița din vale...">'+S.specific[loc]+'</textarea>'+
+      '<div class="hint">Nevoi ale acestei comunități care diferă de prioritățile comune</div>';
+    card.querySelector('textarea').oninput = function(e){ S.specific[loc]=e.target.value; autoSave(); };
+    c.appendChild(card);
+  });
+}
+
+// ===== BUDGET =====
+function renderBudget() {
+  var sec = document.getElementById('budgetSec'); sec.innerHTML = '';
+  if (!S.prioSel.length) {
+    sec.innerHTML = '<div class="info-box info-amber">Nu ați selectat priorități în Pasul 3.</div>';
+    return;
+  }
+  var cls = ['p1','p2','p3'], nums = ['1','2','3'];
+  S.prioSel.forEach(function(pi, rank) {
+    if (!S.budget[rank]) S.budget[rank] = {cost:'',funds:[],urg:''};
+    var b = S.budget[rank];
+    var card = document.createElement('div'); card.className = 'budget-card';
+    // header
+    var head = document.createElement('div'); head.className = 'budget-head '+cls[rank];
+    head.innerHTML = '<span style="font-size:16px;font-weight:700">#'+nums[rank]+'</span><span>'+PRIORITIES[pi]+'</span>';
+    card.appendChild(head);
+    // body
+    var body = document.createElement('div'); body.className = 'budget-body';
+    // cost
+    var costDiv = document.createElement('div'); costDiv.style.marginBottom='14px';
+    costDiv.innerHTML = '<label class="lbl">Estimare cost total investiție</label><div class="cost-pills">'+
+      COST_OPTIONS.map(function(c,i){ return '<div class="cost-pill'+(b.cost===c?' sel-c':'')+'" onclick="setBudgetCost('+rank+',\''+c+'\')">'+c+'</div>'; }).join('')+'</div>';
+    body.appendChild(costDiv);
+    // funds
+    var fundDiv = document.createElement('div'); fundDiv.style.marginBottom='14px';
+    fundDiv.innerHTML = '<label class="lbl">Surse de finanțare posibile (selectați toate aplicabile)</label><div class="fund-pills">'+
+      FUND_OPTIONS.map(function(f){ var sel=b.funds.indexOf(f)>-1; return '<div class="fund-pill'+(sel?' sel-f':'')+'" onclick="toggleBudgetFund('+rank+',\''+f+'\')">'+f+'</div>'; }).join('')+'</div>';
+    body.appendChild(fundDiv);
+    // urgency
+    var urgDiv = document.createElement('div');
+    urgDiv.innerHTML = '<label class="lbl">Orizont de implementare</label><div class="urgency-pills">'+
+      URG_OPTIONS.map(function(u){ return '<div class="urg-pill'+(b.urg===u?' sel-u':'')+'" onclick="setBudgetUrg('+rank+',\''+u+'\')">'+u+'</div>'; }).join('')+'</div>';
+    body.appendChild(urgDiv);
+    card.appendChild(body);
+    sec.appendChild(card);
+  });
+}
+function setBudgetCost(rank, val) { S.budget[rank].cost = (S.budget[rank].cost===val?'':val); renderBudget(); autoSave(); }
+function toggleBudgetFund(rank, val) {
+  var idx = S.budget[rank].funds.indexOf(val);
+  if (idx>-1) S.budget[rank].funds.splice(idx,1); else S.budget[rank].funds.push(val);
+  renderBudget(); autoSave();
+}
+function setBudgetUrg(rank, val) { S.budget[rank].urg = (S.budget[rank].urg===val?'':val); renderBudget(); autoSave(); }
+
+// ===== SIGNATORIES =====
+function addSemn() {
+  var v = document.getElementById('semnIn').value.trim();
+  if (v) { S.semnatari.push(v); renderSemn(); autoSave(); }
+  document.getElementById('semnIn').value = '';
+}
+function renderSemn() {
+  var c = document.getElementById('semnTags'); c.innerHTML = '';
+  S.semnatari.forEach(function(s,i){
+    var t = document.createElement('span'); t.className='tag';
+    t.innerHTML = s+'<span class="x" onclick="rmSemn('+i+')">×</span>';
+    c.appendChild(t);
+  });
+}
+function rmSemn(i) { S.semnatari.splice(i,1); renderSemn(); autoSave(); }
+
+// ===== SUMMARY =====
+function buildSummary() {
+  collectInputs();
+  var locs = S.locs.join(', ') || '—';
+  var p = function(i){ return S.prioSel[i]!==undefined ? PRIORITIES[S.prioSel[i]] : '—'; };
+  // service map summary
+  var daItems=[], partialItems=[], nuItems=[];
+  SERVICES.filter(function(s){return s.id}).forEach(function(s){
+    if(S.svcMap[s.id]==='da') daItems.push(s.label);
+    else if(S.svcMap[s.id]==='partial') partialItems.push(s.label);
+    else if(S.svcMap[s.id]==='nu') nuItems.push(s.label);
+  });
+  // budget
+  var budgetRows = S.prioSel.map(function(pi,rank){
+    var b = S.budget[rank]||{};
+    return '<tr><td>'+(rank+1)+'. '+PRIORITIES[pi]+'</td><td>'+(b.cost||'—')+'</td><td>'+(b.funds&&b.funds.length?b.funds.join(', '):'—')+'</td><td>'+(b.urg||'—')+'</td></tr>';
+  }).join('');
+  // specific
+  var specRows = S.locs.map(function(l){
+    return S.specific[l] ? '<tr><td><strong>'+l+'</strong></td><td>'+S.specific[l]+'</td></tr>' : '';
+  }).join('');
+
+  var html = '';
+  // identity
+  html += '<div class="sum-block"><div class="sum-lbl">Noua primărie amalgamată</div><div class="sum-val" style="font-size:16px;font-weight:700">'+locs+'</div>';
+  html += '<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:13px;color:#555">';
+  if(S.pop) html+='<span>Populație: <strong>'+Number(S.pop).toLocaleString('ro-RO')+' loc.</strong></span>';
+  if(S.gosp) html+='<span>Gospodării: <strong>'+S.gosp+'</strong></span>';
+  if(S.raion) html+='<span>Raion: <strong>'+S.raion+'</strong></span>';
+  if(S.dataSedin) html+='<span>Data: <strong>'+S.dataSedin+'</strong></span>';
+  html += '</div></div>';
+  // demographics
+  if(S.pCopii||S.pAdulti||S.pVarstnici||S.migratie) {
+    html += '<div class="sum-block"><div class="sum-lbl">Profil demografic</div><div class="sum-val">';
+    if(S.pCopii) html+='<span class="pill pill-n">0–18 ani: '+S.pCopii+'%</span>';
+    if(S.pAdulti) html+='<span class="pill pill-n">19–64 ani: '+S.pAdulti+'%</span>';
+    if(S.pVarstnici) html+='<span class="pill pill-n">65+ ani: '+S.pVarstnici+'%</span>';
+    if(S.migratie) html+='<span class="pill pill-n">Migrație: '+S.migratie+'</span>';
+    html+='</div></div>';
+  }
+  // service map
+  html += '<div class="sum-block"><div class="sum-lbl">Harta serviciilor</div><div class="sum-val">';
+  if(daItems.length) html+='<div style="margin-bottom:6px"><strong style="color:#1D9E75">Există ('+daItems.length+'):</strong> '+daItems.map(function(s){return '<span class="pill pill-da">'+s+'</span>';}).join('')+'</div>';
+  if(partialItems.length) html+='<div style="margin-bottom:6px"><strong style="color:#BA7517">Parțial ('+partialItems.length+'):</strong> '+partialItems.map(function(s){return '<span class="pill pill-partial">'+s+'</span>';}).join('')+'</div>';
+  if(nuItems.length) html+='<div><strong style="color:#E24B4A">Lipsește ('+nuItems.length+'):</strong> '+nuItems.map(function(s){return '<span class="pill pill-nu">'+s+'</span>';}).join('')+'</div>';
+  html += '</div></div>';
+  // priorities
+  html += '<div class="sum-block"><div class="sum-lbl">Top 3 priorități comune</div><div class="sum-val">';
+  html += '<span class="pill pill-1">1. '+p(0)+'</span><span class="pill pill-2">2. '+p(1)+'</span><span class="pill pill-3">3. '+p(2)+'</span>';
+  html += '</div></div>';
+  // budget
+  if(budgetRows) {
+    html += '<div class="sum-block"><div class="sum-lbl">Estimare bugetară orientativă</div><div class="sum-val">';
+    html += '<table style="width:100%;border-collapse:collapse;font-size:12px">';
+    html += '<tr style="background:#f0f0ea"><th style="padding:5px 8px;text-align:left;width:35%">Prioritate</th><th style="padding:5px 8px;text-align:left">Cost estimat</th><th style="padding:5px 8px;text-align:left">Surse finanțare</th><th style="padding:5px 8px;text-align:left;white-space:nowrap">Orizont timp</th></tr>';
+    html += budgetRows;
+    html += '</table>';
+    if(S.bugetLocal) html+='<p style="font-size:12px;color:#666;margin-top:8px">Buget local anual cumulat: <strong>'+Number(S.bugetLocal).toLocaleString('ro-RO')+' MDL</strong></p>';
+    html += '</div></div>';
+  }
+  // specific
+  if(specRows) {
+    html += '<div class="sum-block"><div class="sum-lbl">Priorități specifice per localitate</div><div class="sum-val">';
+    html += '<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="background:#f0f0ea"><th style="padding:5px 8px;width:30%">Localitate</th><th style="padding:5px 8px">Priorități specifice</th></tr>'+specRows+'</table>';
+    html += '</div></div>';
+  }
+  // transport
+  if(S.transpSel.length) {
+    html += '<div class="sum-block"><div class="sum-lbl">Nevoi de transport</div><div class="sum-val">'+S.transpSel.map(function(i){return '<span class="pill pill-n">'+TRANSP[i]+'</span>';}).join('')+'</div></div>';
+  }
+  document.getElementById('summaryOut').innerHTML = html;
+}
+
+// ===== PRINT =====
+function buildPrint() {
+  collectInputs();
+  var locs = S.locs.join(', ')||'—';
+  var p = function(i){ return S.prioSel[i]!==undefined?PRIORITIES[S.prioSel[i]]:'—'; };
+  var daItems=[], nuItems=[], partialItems=[];
+  SERVICES.filter(function(s){return s.id}).forEach(function(s){
+    if(S.svcMap[s.id]==='da') daItems.push(s.label);
+    else if(S.svcMap[s.id]==='partial') partialItems.push(s.label);
+    else if(S.svcMap[s.id]==='nu') nuItems.push(s.label);
+  });
+  var budgetRows = S.prioSel.map(function(pi,rank){
+    var b=S.budget[rank]||{};
+    return '<tr><td>'+(rank+1)+'. '+PRIORITIES[pi]+'</td><td>'+(b.cost||'—')+'</td><td>'+(b.funds&&b.funds.length?b.funds.join(', '):'—')+'</td><td>'+(b.urg||'—')+'</td></tr>';
+  }).join('');
+  var specRows=S.locs.map(function(l){ return S.specific[l]?'<tr><td><b>'+l+'</b></td><td>'+S.specific[l]+'</td></tr>':'';}).join('');
+  var signs=S.semnatari.length?S.semnatari.map(function(s){return '<div class="sign-box">'+s+'</div>';}).join(''):
+    '<div class="sign-box">Primar / Reprezentant</div><div class="sign-box">Primar / Reprezentant</div><div class="sign-box">Primar / Reprezentant</div>';
+
+  document.getElementById('printDoc').innerHTML = '<div class="print-doc" style="display:block">'+
+    '<div style="text-align:right;font-size:8pt;color:#888;margin-bottom:4pt">Agenda Priorităților Comune · '+new Date().toLocaleDateString('ro-RO')+' · Reforma APL Moldova</div>'+
+    '<h1>Agenda Priorităților Comune<br><span style="font-size:11pt;font-weight:normal">'+locs+'</span></h1>'+
+    '<p><b>Data:</b> '+(S.dataSedin||'—')+'&nbsp;&nbsp; <b>Raion:</b> '+(S.raion||'—')+'&nbsp;&nbsp; <b>Populație:</b> '+(S.pop?Number(S.pop).toLocaleString('ro-RO')+' loc.':'—')+'&nbsp;&nbsp; <b>Facilitator:</b> '+(S.facilitator||'—')+'</p>'+
+    '<h2>1. Profilul comunității</h2>'+
+    '<p>Gospodării: '+(S.gosp||'—')+'&nbsp;&nbsp; Suprafață: '+(S.supr||'—')+' km²&nbsp;&nbsp; Distanță max. între sate: '+(S.dist||'—')+' km</p>'+
+    (S.pCopii||S.pVarstnici?'<p>Structură demografică: 0–18 ani: '+(S.pCopii||'—')+'% &nbsp;| 65+ ani: '+(S.pVarstnici||'—')+'%&nbsp;&nbsp; Migrație: '+(S.migratie||'—')+'</p>':'') +
+    '<h2>2. Harta serviciilor</h2>'+
+    (nuItems.length?'<p><b>Lipsesc ('+nuItems.length+'):</b> '+nuItems.join(', ')+'</p>':'')+
+    (partialItems.length?'<p><b>Parțiale ('+partialItems.length+'):</b> '+partialItems.join(', ')+'</p>':'')+
+    (S.svcObs?'<p><i>Observație: '+S.svcObs+'</i></p>':'')+
+    '<h2>3. Top 3 priorități comune</h2>'+
+    '<table><tr><th style="width:8%">#</th><th>Prioritate</th></tr>'+
+    '<tr><td style="text-align:center">1</td><td>'+p(0)+'</td></tr>'+
+    '<tr><td style="text-align:center">2</td><td>'+p(1)+'</td></tr>'+
+    '<tr><td style="text-align:center">3</td><td>'+p(2)+'</td></tr></table>'+
+    (specRows?'<h2>4. Priorități specifice per localitate</h2><table><tr><th style="width:30%">Localitate</th><th>Priorități specifice</th></tr>'+specRows+'</table>':'')+
+    (budgetRows?'<h2>'+(specRows?'5':'4')+'. Estimare bugetară orientativă</h2>'+
+    '<table><tr><th>Prioritate</th><th>Cost estimat</th><th>Surse finanțare</th><th>Orizont</th></tr>'+budgetRows+'</table>'+
+    (S.bugetLocal?'<p>Buget local anual cumulat: <b>'+Number(S.bugetLocal).toLocaleString('ro-RO')+' MDL</b></p>':''):'') +
+    '<h2>Angajament</h2>'+
+    '<p>Grupul de lucru se angajează să consulte cetățenii din toate localitățile cu privire la această agendă și să o prezinte Consiliilor locale pentru aprobare înainte de finalizarea procesului de amalgamare.</p>'+
+    '<div class="meta"><p><b>Semnat în cadrul ședinței grupului de lucru pentru amalgamare voluntară:</b></p><div class="sign-row">'+signs+'</div></div>'+
+    '</div>';
+}
+function doPrint() { collectInputs(); buildPrint(); window.print(); }
+
+// ===== NAVIGATION =====
+function goTo(n) {
+  collectInputs();
+  for (var i=0;i<6;i++) {
+    var p=document.getElementById('p'+i);
+    if(p) p.className = 'panel'+(i===n?' active':'');
+  }
+  updateStepBar(n);
+  if(n===1) buildSvcTable();
+  if(n===2) { updateSuggestions(); renderPrio(); }
+  if(n===3) { renderSpecific(); renderChk(TRANSP,'transpGrid',S.transpSel); }
+  if(n===4) renderBudget();
+  if(n===5) buildSummary();
+  window.scrollTo(0,0);
+}
+
+function collectInputs() {
+  var ids = ['pop','gosp','supr','pCopii','pAdulti','pVarstnici','dist','distCups','distRaion','raion','svcObs','bugetLocal','pctInvestitii','fonduriExtAccesate','dataSedin','facilitator'];
+  ids.forEach(function(id){ var el=document.getElementById(id); if(el) S[id]=el.value; });
+  var selIds = ['migratie','transport'];
+  selIds.forEach(function(id){ var el=document.getElementById(id); if(el) S[id]=el.value; });
+}
+
+// ===== GENERIC CHK =====
+function renderChk(arr, containerId, stateArr) {
+  var c=document.getElementById(containerId); if(!c) return;
+  c.innerHTML='';
+  arr.forEach(function(item,i){
+    var sel=stateArr.indexOf(i)>-1;
+    var d=document.createElement('div'); d.className='chk-item'+(sel?' sel':'');
+    d.innerHTML='<span class="chk-box"></span><span>'+item+'</span>';
+    d.onclick=function(){
+      var idx=stateArr.indexOf(i);
+      if(idx>-1) stateArr.splice(idx,1); else stateArr.push(i);
+      renderChk(arr,containerId,stateArr); autoSave();
+    };
+    c.appendChild(d);
+  });
+}
+
+// ===== SAVE/LOAD =====
+function autoSave() {
+  try {
+    collectInputs();
+    localStorage.setItem('agenda_apl_v1',JSON.stringify(S));
+    var bar=document.getElementById('saveBar'); bar.style.display='block';
+    clearTimeout(window._st); window._st=setTimeout(function(){bar.style.display='none';},2000);
+  } catch(e){}
+}
+function loadSaved() {
+  try {
+    var raw=localStorage.getItem('agenda_apl_v1'); if(!raw) return;
+    var d=JSON.parse(raw); Object.assign(S,d);
+    var ids=['pop','gosp','supr','pCopii','pAdulti','pVarstnici','dist','distCups','distRaion','raion','svcObs','bugetLocal','pctInvestitii','fonduriExtAccesate','dataSedin','facilitator'];
+    ids.forEach(function(id){var el=document.getElementById(id);if(el&&S[id])el.value=S[id];});
+    ['migratie','transport'].forEach(function(id){var el=document.getElementById(id);if(el&&S[id])el.value=S[id];});
+    renderLocs(); renderPrio(); renderChk(TRANSP,'transpGrid',S.transpSel);
+    var si=document.getElementById('semnIn'); if(si&&S.dataSedin){var ds=document.getElementById('dataSedin');if(ds)ds.value=S.dataSedin;}
+    renderSemn();
+  } catch(e){}
+}
+function saveJSON() {
+  collectInputs();
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='agenda-apl-'+(S.locs[0]||'salvare').replace(/\s/g,'-')+'.json'; a.click();
+}
+
+
+// ===== WORD EXPORT =====
+var docxLoaded = false;
+function downloadWord() {
+  var btn = document.getElementById('wordBtn');
+  btn.textContent = 'Se generează...';
+  btn.disabled = true;
+  collectInputs();
+  if (docxLoaded) { _buildAndDownloadDocx(); return; }
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.min.js';
+  s.onload = function() { docxLoaded = true; _buildAndDownloadDocx(); };
+  s.onerror = function() {
+    btn.textContent = '⬇ Descarcă .docx';
+    btn.disabled = false;
+    alert('Nu s-a putut încărca biblioteca Word. Verificați conexiunea la internet sau folosiți butonul Tipărește / PDF.');
+  };
+  document.head.appendChild(s);
+}
+
+function _buildAndDownloadDocx() {
+  var btn = document.getElementById('wordBtn');
+  try {
+    var D = window.docx;
+    var locs = S.locs.join(', ') || '—';
+    var prioLabel = function(i) { return S.prioSel[i] !== undefined ? PRIORITIES[S.prioSel[i]] : '—'; };
+
+    // Colors
+    var PURPLE = '534AB7', LPURPLE = 'EEEDFE', GREEN = '1D9E75', LGREEN = 'E1F5EE',
+        BLUE = '185FA5', AMBER = 'BA7517', WHITE = 'FFFFFF', BLACK = '111111';
+
+    var bd = { style: D.BorderStyle.SINGLE, size: 1, color: 'CCCCCC' };
+    var BORD = { top: bd, bottom: bd, left: bd, right: bd };
+
+    function run(t, o) {
+      o = o || {};
+      return new D.TextRun({ text: t, font: 'Arial', size: o.sz || 20, bold: o.b || false, italics: o.i || false, color: o.c || BLACK });
+    }
+    function p(ch, o) {
+      o = o || {};
+      if (typeof ch === 'string') ch = [run(ch, o)];
+      return new D.Paragraph({ alignment: o.al || D.AlignmentType.LEFT, spacing: { before: o.before || 0, after: o.after !== undefined ? o.after : 120 }, numbering: o.num ? { reference: o.num, level: 0 } : undefined, children: ch });
+    }
+    function h1(t) { return new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, spacing: { before: 280, after: 140 }, children: [run(t, { sz: 28, b: true, c: PURPLE })] }); }
+    function h2(t) { return new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, spacing: { before: 200, after: 100 }, children: [run(t, { sz: 22, b: true })] }); }
+    function sp() { return new D.Paragraph({ spacing: { before: 0, after: 140 }, children: [run('')] }); }
+    function bl(t, o) { return p(typeof t === 'string' ? [run(t, o || {})] : t, { num: 'bul', after: 80 }); }
+
+    function tc(txt, o) {
+      o = o || {};
+      var textColor = o.bg === PURPLE ? WHITE : (o.c || BLACK);
+      var children = typeof txt === 'string'
+        ? [p([run(txt, { b: o.b, sz: o.sz || 19, c: textColor })], { after: 0, al: o.al })]
+        : (Array.isArray(txt) ? txt : [txt]);
+      return new D.TableCell({
+        width: { size: o.w || 4500, type: D.WidthType.DXA },
+        borders: BORD,
+        shading: o.bg ? { fill: o.bg, type: D.ShadingType.CLEAR } : undefined,
+        margins: { top: 70, bottom: 70, left: 120, right: 120 },
+        children: children
+      });
+    }
+    function hrow(labels, widths) {
+      return new D.TableRow({ children: labels.map(function(l, i) { return tc(l, { w: widths[i], bg: PURPLE, b: true }); }) });
+    }
+    function tbl(rows, colWidths) {
+      return new D.Table({ width: { size: 9026, type: D.WidthType.DXA }, columnWidths: colWidths, rows: rows });
+    }
+    function infoBox(label, content, bg) {
+      var lc = bg === LGREEN ? GREEN : bg === LGREEN ? GREEN : PURPLE;
+      return tbl([new D.TableRow({ children: [new D.TableCell({
+        width: { size: 9026, type: D.WidthType.DXA }, borders: BORD,
+        shading: { fill: bg || LPURPLE, type: D.ShadingType.CLEAR },
+        margins: { top: 100, bottom: 100, left: 140, right: 140 },
+        children: [p([run(label, { b: true, sz: 18, c: lc })], { after: 60 }), p([run(content, { sz: 19 })], { after: 0 })]
+      })] })], [9026]);
+    }
+
+    // Service map data
+    var daItems = [], partialItems = [], nuItems = [];
+    SERVICES.filter(function(s) { return s.id; }).forEach(function(s) {
+      if (S.svcMap[s.id] === 'da') daItems.push(s.label);
+      else if (S.svcMap[s.id] === 'partial') partialItems.push(s.label);
+      else if (S.svcMap[s.id] === 'nu') nuItems.push(s.label);
+    });
+
+    // Budget rows
+    var budgetRows = S.prioSel.map(function(pi, rank) {
+      var b = S.budget[rank] || {};
+      return new D.TableRow({ children: [
+        tc((rank+1)+'. '+PRIORITIES[pi], { w: 3200 }),
+        tc(b.cost || '—', { w: 1800 }),
+        tc(b.funds && b.funds.length ? b.funds.join(', ') : '—', { w: 2526 }),
+        tc(b.urg || '—', { w: 1500 })
+      ]});
+    });
+
+    // Specific rows
+    var specRows = S.locs.map(function(l) {
+      return S.specific[l] ? new D.TableRow({ children: [tc(l, { w: 2500, b: true }), tc(S.specific[l], { w: 6526 })] }) : null;
+    }).filter(Boolean);
+
+    // Signs
+    var signCells = S.semnatari.length
+      ? S.semnatari.slice(0, 3).map(function(s) { return tc([p([run(s, { sz: 18 })], { after: 40 }), p([run('Semnătura: _______________', { sz: 17, c: '888888' })], { after: 0 })], { w: 3008 }); })
+      : [tc('Primar / Reprezentant
+
+Semnătura: _______________', { w: 3008 }), tc('Primar / Reprezentant
+
+Semnătura: _______________', { w: 3009 }), tc('Primar / Reprezentant
+
+Semnătura: _______________', { w: 3009 })];
+    while (signCells.length < 3) signCells.push(tc('', { w: 3009 }));
+
+    var children = [
+      // HEADER
+      p([run('REPUBLICA MOLDOVA  ·  REFORMA APL', { sz: 17, b: true, c: PURPLE })], { al: D.AlignmentType.CENTER, before: 120, after: 60 }),
+      p([run('Agenda Priorităților Comune', { sz: 36, b: true })], { al: D.AlignmentType.CENTER, after: 80 }),
+      p([run('Primăria Amalgamată: ' + locs, { sz: 22, c: '444444' })], { al: D.AlignmentType.CENTER, after: 60 }),
+      tbl([new D.TableRow({ children: [new D.TableCell({
+        width: { size: 9026, type: D.WidthType.DXA }, borders: BORD,
+        shading: { fill: LPURPLE, type: D.ShadingType.CLEAR },
+        margins: { top: 100, bottom: 100, left: 140, right: 140 },
+        children: [p([
+          run('Data: ', { b: true }), run((S.dataSedin || '—') + '   ', {}),
+          run('Raion: ', { b: true }), run((S.raion || '—') + '   ', {}),
+          run('Populație: ', { b: true }), run((S.pop ? Number(S.pop).toLocaleString('ro-RO') + ' loc.' : '—') + '   ', {}),
+          run('Facilitator: ', { b: true }), run(S.facilitator || '—')
+        ], { after: 0 })]
+      })] })], [9026]),
+      sp(), sp(),
+
+      // 1. PROFIL
+      h1('1. Profilul comunității'),
+      tbl([
+        new D.TableRow({ children: [tc('Localități', { w: 2500, b: true }), tc(locs, { w: 6526 })] }),
+        new D.TableRow({ children: [tc('Populație totală', { w: 2500, b: true }), tc((S.pop ? Number(S.pop).toLocaleString('ro-RO') + ' locuitori' : '—'), { w: 6526 })] }),
+        new D.TableRow({ children: [tc('Gospodării', { w: 2500, b: true }), tc(S.gosp || '—', { w: 6526 })] }),
+        new D.TableRow({ children: [tc('Suprafață', { w: 2500, b: true }), tc((S.supr ? S.supr + ' km²' : '—'), { w: 6526 })] }),
+        new D.TableRow({ children: [tc('Structură demografică', { w: 2500, b: true }), tc('0–18 ani: ' + (S.pCopii || '—') + '%  |  65+ ani: ' + (S.pVarstnici || '—') + '%  |  Migrație: ' + (S.migratie || '—'), { w: 6526 })] }),
+        new D.TableRow({ children: [tc('Transport public', { w: 2500, b: true }), tc({ zilnic: 'Zilnic', partial: 'De 2–3 ori pe săptămână', rar: 'O dată pe săptămână sau mai rar', nu: 'Nu există transport public' }[S.transport] || '—', { w: 6526 })] }),
+        new D.TableRow({ children: [tc('Distanța până la CUPS', { w: 2500, b: true }), tc((S.distCups ? S.distCups + ' km' : '—'), { w: 6526 })] })
+      ], [2500, 6526]),
+      sp(), sp(),
+
+      // 2. HARTA SERVICIILOR
+      h1('2. Harta serviciilor'),
+    ];
+
+    if (nuItems.length || partialItems.length || daItems.length) {
+      var svcRows = [];
+      if (nuItems.length) svcRows.push(new D.TableRow({ children: [tc('Lipsesc (' + nuItems.length + ')', { w: 2000, b: true, c: 'A32D2D' }), tc(nuItems.join(', '), { w: 7026 })] }));
+      if (partialItems.length) svcRows.push(new D.TableRow({ children: [tc('Parțiale (' + partialItems.length + ')', { w: 2000, b: true, c: AMBER }), tc(partialItems.join(', '), { w: 7026 })] }));
+      if (daItems.length) svcRows.push(new D.TableRow({ children: [tc('Există (' + daItems.length + ')', { w: 2000, b: true, c: GREEN }), tc(daItems.join(', '), { w: 7026 })] }));
+      children.push(tbl(svcRows, [2000, 7026]));
+    } else {
+      children.push(p('Harta serviciilor nu a fost completată.', { c: '888888', i: true }));
+    }
+    if (S.svcObs) children.push(p([run('Observație: ', { b: true }), run(S.svcObs, { i: true })], { before: 80 }));
+    children.push(sp()); children.push(sp());
+
+    // 3. PRIORITATI
+    children.push(h1('3. Top 3 priorități comune'));
+    children.push(tbl([
+      hrow(['#', 'Prioritate'], [600, 8426]),
+      new D.TableRow({ children: [tc('1', { w: 600, al: D.AlignmentType.CENTER, bg: LPURPLE, b: true }), tc(prioLabel(0), { w: 8426 })] }),
+      new D.TableRow({ children: [tc('2', { w: 600, al: D.AlignmentType.CENTER, bg: LGREEN, b: true }), tc(prioLabel(1), { w: 8426 })] }),
+      new D.TableRow({ children: [tc('3', { w: 600, al: D.AlignmentType.CENTER, bg: 'E6F1FB', b: true }), tc(prioLabel(2), { w: 8426 })] })
+    ], [600, 8426]));
+    children.push(sp()); children.push(sp());
+
+    // 4. NEVOI SPECIFICE
+    if (specRows.length) {
+      children.push(h1('4. Priorități specifice per localitate'));
+      children.push(tbl([hrow(['Localitate', 'Priorități specifice'], [2500, 6526])].concat(specRows), [2500, 6526]));
+      if (S.transpSel.length) {
+        children.push(p([run('Nevoi de transport: ', { b: true }), run(S.transpSel.map(function(i){ return TRANSP[i]; }).join('; '))], { before: 80 }));
+      }
+      children.push(sp()); children.push(sp());
+    }
+
+    // 5. BUGET
+    if (budgetRows.length) {
+      children.push(h1((specRows.length ? '5' : '4') + '. Estimare bugetară orientativă'));
+      children.push(tbl([hrow(['Prioritate', 'Cost estimat', 'Surse finanțare', 'Orizont'], [3200, 1800, 2526, 1500])].concat(budgetRows), [3200, 1800, 2526, 1500]));
+      if (S.bugetLocal) children.push(p([run('Buget local anual cumulat: ', { b: true }), run(Number(S.bugetLocal).toLocaleString('ro-RO') + ' MDL')], { before: 80 }));
+      children.push(sp()); children.push(sp());
+    }
+
+    // 6. ANGAJAMENT + SEMNATURI
+    var lastN = (specRows.length && budgetRows.length) ? 6 : (specRows.length || budgetRows.length) ? 5 : 4;
+    children.push(h1(lastN + '. Angajament și semnături'));
+    children.push(p('Grupul de lucru se angajează să consulte cetățenii din toate localitățile cu privire la această agendă și să o prezinte Consiliilor locale pentru aprobare înainte de finalizarea procesului de amalgamare.'));
+    children.push(sp());
+    children.push(p('Semnat în cadrul ședinței grupului de lucru pentru amalgamare voluntară:', { b: true }));
+    children.push(sp());
+    children.push(tbl([new D.TableRow({ children: signCells.slice(0,3) })], [3008, 3009, 3009]));
+    children.push(sp()); children.push(sp());
+
+    // FOOTER
+    children.push(infoBox('Agenda Priorităților Comune  ·  Reforma APL Moldova  ·  ' + (S.dataSedin || new Date().getFullYear()), 'Document generat automat cu instrumentul offline agenda-prioritati-comune.html · Versiunea 2.0', LGREEN));
+
+    var doc = new D.Document({
+      numbering: { config: [{ reference: 'bul', levels: [{ level: 0, format: D.LevelFormat.BULLET, text: '•', alignment: D.AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 200 } } } }] }] },
+      styles: {
+        default: { document: { run: { font: 'Arial', size: 20 } } },
+        paragraphStyles: [
+          { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 28, bold: true, font: 'Arial', color: PURPLE }, paragraph: { spacing: { before: 280, after: 140 }, outlineLevel: 0 } },
+          { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 22, bold: true, font: 'Arial' }, paragraph: { spacing: { before: 200, after: 100 }, outlineLevel: 1 } }
+        ]
+      },
+      sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 } } }, children: children }]
+    });
+
+    D.Packer.toBlob(doc).then(function(blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'Agenda-Prioritatilor-Comune-' + (S.locs[0] || 'primaria').replace(/\s/g, '-') + '.docx';
+      a.click();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      btn.textContent = '⬇ Descarcă .docx';
+      btn.disabled = false;
+    });
+
+  } catch(e) {
+    console.error(e);
+    alert('Eroare la generarea documentului Word: ' + e.message);
+    btn.textContent = '⬇ Descarcă .docx';
+    btn.disabled = false;
+  }
+}
+
+// ===== KEYBOARD =====
+document.getElementById('locIn').addEventListener('keydown',function(e){if(e.key==='Enter')addLoc();});
+document.addEventListener('keydown',function(e){var el=document.getElementById('semnIn');if(el&&e.target===el&&e.key==='Enter')addSemn();});
+
+// ===== INIT =====
+buildStepBar();
+updateStepBar(0);
+renderChk(TRANSP,'transpGrid',S.transpSel);
+loadSaved();
+</script>
+</body>
+</html>
